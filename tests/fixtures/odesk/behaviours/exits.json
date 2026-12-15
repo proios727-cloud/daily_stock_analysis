@@ -1,0 +1,598 @@
+[
+ {
+  "name": "tp_hit",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-03",
+    "bid": 1.95,
+    "ask": 2.05
+   },
+   {
+    "day": "2025-02-04",
+    "bid": 2.2,
+    "ask": 2.3
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 2.8,
+    "ask": 2.9
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "max_hold_days": 21
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-05",
+   "price": 2.8,
+   "reason": "take_profit",
+   "peak_mark": 2.8499999999999996
+  }
+ },
+ {
+  "name": "tp_exact_boundary",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.75,
+    "ask": 2.85
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "max_hold_days": 21
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-04",
+   "price": 2.75,
+   "reason": "take_profit",
+   "peak_mark": 2.8
+  }
+ },
+ {
+  "name": "hard_stop_gap",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 1.8,
+    "ask": 1.9
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 0.9,
+    "ask": 1.0
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "max_hold_days": 21
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-05",
+   "price": 0.9,
+   "reason": "hard_stop",
+   "peak_mark": 2.0
+  }
+ },
+ {
+  "name": "hard_stop_exact",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 1.25,
+    "ask": 1.35
+   }
+  ],
+  "params": {},
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-04",
+   "price": 1.25,
+   "reason": "hard_stop",
+   "peak_mark": 2.0
+  }
+ },
+ {
+  "name": "trail_not_armed",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.3,
+    "ask": 2.4
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 1.6,
+    "ask": 1.7
+   },
+   {
+    "day": "2025-02-06",
+    "bid": 1.4,
+    "ask": 1.5
+   }
+  ],
+  "params": {},
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-06",
+   "price": 1.4,
+   "reason": "end_of_data",
+   "peak_mark": 2.3499999999999996
+  }
+ },
+ {
+  "name": "trail_armed_hit",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.5,
+    "ask": 2.6
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 2.9,
+    "ask": 3.0
+   },
+   {
+    "day": "2025-02-06",
+    "bid": 2.1,
+    "ask": 2.2
+   }
+  ],
+  "params": {},
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-06",
+   "price": 2.1,
+   "reason": "trailing_stop",
+   "peak_mark": 2.95
+  }
+ },
+ {
+  "name": "lock_floor",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 3.0,
+    "ask": 3.1
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 2.55,
+    "ask": 2.65
+   }
+  ],
+  "params": {
+   "trail_pct": 0.5
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-05",
+   "price": 2.55,
+   "reason": "profit_lock",
+   "peak_mark": 3.05
+  }
+ },
+ {
+  "name": "tp_beats_stop_same_bar",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.9,
+    "ask": 3.0
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "stop_loss_pct": 0.01
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-04",
+   "price": 2.9,
+   "reason": "take_profit",
+   "peak_mark": 2.95
+  }
+ },
+ {
+  "name": "dte_exit",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   },
+   {
+    "day": "2025-03-18",
+    "bid": 2.1,
+    "ask": 2.2
+   }
+  ],
+  "params": {
+   "max_hold_days": 60
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-03-18",
+   "price": 2.1,
+   "reason": "dte_exit",
+   "peak_mark": 2.1500000000000004
+  }
+ },
+ {
+  "name": "max_hold",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   },
+   {
+    "day": "2025-02-23",
+    "bid": 2.05,
+    "ask": 2.15
+   },
+   {
+    "day": "2025-02-24",
+    "bid": 2.1,
+    "ask": 2.2
+   },
+   {
+    "day": "2025-02-25",
+    "bid": 2.2,
+    "ask": 2.3
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "max_hold_days": 21
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-24",
+   "price": 2.1,
+   "reason": "max_hold",
+   "peak_mark": 2.1500000000000004
+  }
+ },
+ {
+  "name": "max_hold_default30",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-13",
+    "bid": 2.0,
+    "ask": 2.1
+   },
+   {
+    "day": "2025-03-05",
+    "bid": 2.1,
+    "ask": 2.2
+   }
+  ],
+  "params": {},
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-03-05",
+   "price": 2.1,
+   "reason": "max_hold",
+   "peak_mark": 2.1500000000000004
+  }
+ },
+ {
+  "name": "stop_before_dte",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-03-19",
+    "bid": 1.0,
+    "ask": 1.1
+   }
+  ],
+  "params": {
+   "max_hold_days": 60
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-03-19",
+   "price": 1.0,
+   "reason": "hard_stop",
+   "peak_mark": 2.0
+  }
+ },
+ {
+  "name": "ignore_entry_day_and_before",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-02",
+    "bid": 0.5,
+    "ask": 0.6
+   },
+   {
+    "day": "2025-02-03",
+    "bid": 0.5,
+    "ask": 0.6
+   },
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "max_hold_days": 21
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-04",
+   "price": 2.0,
+   "reason": "end_of_data",
+   "peak_mark": 2.05
+  }
+ },
+ {
+  "name": "end_of_data_no_close",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 2.1,
+    "ask": 2.2
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "max_hold_days": 21
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-05",
+   "price": 2.1,
+   "reason": "end_of_data",
+   "peak_mark": 2.1500000000000004
+  }
+ },
+ {
+  "name": "expiry_call_itm",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 2.1,
+    "ask": 2.2
+   }
+  ],
+  "params": {
+   "max_hold_days": 99,
+   "exit_dte": -1
+  },
+  "underlying_close_at_expiry": 103.5,
+  "expected": {
+   "day": "2025-03-21",
+   "price": 3.5,
+   "reason": "expiry",
+   "peak_mark": 2.1500000000000004
+  }
+ },
+ {
+  "name": "expiry_call_otm",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   }
+  ],
+  "params": {
+   "max_hold_days": 99,
+   "exit_dte": -1
+  },
+  "underlying_close_at_expiry": 97.0,
+  "expected": {
+   "day": "2025-03-21",
+   "price": 0.0,
+   "reason": "expiry",
+   "peak_mark": 2.05
+  }
+ },
+ {
+  "name": "expiry_put_itm",
+  "right": "put",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   }
+  ],
+  "params": {
+   "max_hold_days": 99,
+   "exit_dte": -1
+  },
+  "underlying_close_at_expiry": 96.0,
+  "expected": {
+   "day": "2025-03-21",
+   "price": 4.0,
+   "reason": "expiry",
+   "peak_mark": 2.05
+  }
+ },
+ {
+  "name": "close_given_but_last_quote_on_expiry",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.0,
+    "ask": 2.1
+   },
+   {
+    "day": "2025-03-21",
+    "bid": 2.0,
+    "ask": 2.1
+   }
+  ],
+  "params": {
+   "max_hold_days": 99,
+   "exit_dte": -1
+  },
+  "underlying_close_at_expiry": 103.0,
+  "expected": {
+   "day": "2025-03-21",
+   "price": 2.0,
+   "reason": "end_of_data",
+   "peak_mark": 2.05
+  }
+ },
+ {
+  "name": "peak_tracks_mid",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-04",
+    "bid": 2.4,
+    "ask": 2.6
+   },
+   {
+    "day": "2025-02-05",
+    "bid": 2.0,
+    "ask": 2.1
+   }
+  ],
+  "params": {
+   "take_profit_pct": null
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "day": "2025-02-05",
+   "price": 2.0,
+   "reason": "end_of_data",
+   "peak_mark": 2.5
+  }
+ },
+ {
+  "name": "no_quotes_after_entry",
+  "right": "call",
+  "strike": 100.0,
+  "expiration": "2025-03-21",
+  "entry_date": "2025-02-03",
+  "entry_price": 2.0,
+  "path": [
+   {
+    "day": "2025-02-03",
+    "bid": 2.0,
+    "ask": 2.1
+   }
+  ],
+  "params": {
+   "take_profit_pct": 0.4,
+   "max_hold_days": 21
+  },
+  "underlying_close_at_expiry": null,
+  "expected": {
+   "error": "ValueError"
+  }
+ }
+]
