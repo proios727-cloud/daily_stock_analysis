@@ -202,3 +202,26 @@ def test_truncated_quotes_do_not_settle_at_expiry():
     path = [OptionQuote(c, e + timedelta(days=i), 2.0, 2.1) for i in range(0, 4)]
     d = evaluate_exit(2.1, path, c.expiration, ExitParams(), e, underlying_close_at_expiry=490.0)
     assert d.reason == "end_of_data" and d.price == 2.0
+
+
+def test_profit_lock_must_arm_below_take_profit():
+    import pytest
+    from src.options.models import ExitParams
+    with pytest.raises(ValueError, match="take_profit_pct"):
+        ExitParams(take_profit_pct=0.40, lock_trigger_pct=0.50, lock_floor_pct=0.30).validate()
+    ExitParams(take_profit_pct=0.40, lock_trigger_pct=None).validate()
+    ExitParams(take_profit_pct=0.80, lock_trigger_pct=0.30, lock_floor_pct=0.15).validate()
+
+
+def test_profit_lock_fires_when_armed_below_take_profit():
+    from datetime import date, timedelta
+    from src.options.exits import evaluate_exit
+    from src.options.models import ExitParams, OptionContract, OptionQuote
+    c = OptionContract("SPY", date(2024, 7, 19), 500.0, "call")
+    e = date(2024, 6, 3)
+    mids = [2.0, 2.7, 2.35, 2.2]  # +35% peak, then back to +10%
+    path = [OptionQuote(c, e + timedelta(days=i), m - 0.05, m + 0.05) for i, m in enumerate(mids)]
+    ex = ExitParams(take_profit_pct=0.80, lock_trigger_pct=0.30, lock_floor_pct=0.15,
+                    trail_activation_pct=0.50)
+    d = evaluate_exit(2.0, path, c.expiration, ex, e)
+    assert d.reason == "profit_lock" and d.day == e + timedelta(days=3)

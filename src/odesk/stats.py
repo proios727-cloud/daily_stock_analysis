@@ -119,11 +119,19 @@ class ValidationReport:
     reasons: list = field(default_factory=list)
 
 
-def _best(run, candidates, s, e, min_trades):
+def _resolved(trades, end, purge):
+    """Purge: keep only trades whose exit is known by `end`, so a training or
+    selection window never uses outcomes that land in the period after it."""
+    if not purge:
+        return list(trades)
+    return [t for t in trades if getattr(t, "exit_date", None) is None or t.exit_date <= end]
+
+
+def _best(run, candidates, s, e, min_trades, purge=False):
     best = None
     best_stats = None
     for p in candidates:
-        st = compute_stats(run(p, s, e))
+        st = compute_stats(_resolved(run(p, s, e), e, purge))
         if st.trades < min_trades:
             continue
         if best is None or st.expectancy > best_stats.expectancy:
@@ -132,7 +140,15 @@ def _best(run, candidates, s, e, min_trades):
 
 
 def walk_forward(run, grid, start, end, *, train_days=365, test_days=90,
-                 holdout_days=0, min_train_trades=10) -> ValidationReport:
+                 holdout_days=0, min_train_trades=10, purge=True,
+                 embargo_days=0) -> ValidationReport:
+    """Rolling walk-forward: pick the best grid params on each training window,
+    score them on the next test window, then on an untouched holdout.
+
+    purge: drop training/selection trades that exit after their window ends.
+    embargo_days: gap between each training window and its test window (and
+    before the holdout), so trades still open at the boundary can't leak.
+    """
     keys = list(grid)
     candidates = [dict(zip(keys, combo)) for combo in itertools.product(*[grid[k] for k in keys])]
     if not keys or not candidates:
@@ -144,12 +160,13 @@ def walk_forward(run, grid, start, end, *, train_days=365, test_days=90,
     pooled: list = []
     train_exps: list[float] = []
     train_trades = 0
-    while cursor + timedelta(days=train_days + test_days) <= wf_end + one:
+    gap = timedelta(days=embargo_days)
+    while cursor + timedelta(days=train_days + embargo_days + test_days) <= wf_end + one:
         tr_s = cursor
         tr_e = cursor + timedelta(days=train_days - 1)
-        te_s = tr_e + one
-        te_e = tr_e + timedelta(days=test_days)
-        best, bst = _best(run, candidates, tr_s, tr_e, min_train_trades)
+        te_s = tr_e + one + gap
+        te_e = tr_e + gap + timedelta(days=test_days)
+        best, bst = _best(run, candidates, tr_s, tr_e, min_train_trades, purge)
         if best is not None:
             test_trades = list(run(best, te_s, te_e))
             tst = compute_stats(test_trades)
@@ -165,7 +182,7 @@ def walk_forward(run, grid, start, end, *, train_days=365, test_days=90,
     share = (sum(1 for f in folds if f.test_stats.trades > 0 and f.test_stats.expectancy > 0)
              / len(folds)) if folds else 0.0
 
-    final_params, _ = _best(run, candidates, start, wf_end, min_train_trades)
+    final_params, _ = _best(run, candidates, start, wf_end, min_train_trades, purge)
     final_params = final_params or {}
     neighbor_share = None
     if final_params:
@@ -179,11 +196,12 @@ def walk_forward(run, grid, start, end, *, train_days=365, test_days=90,
                 if 0 <= j < len(vals):
                     neigh.append({**final_params, k: vals[j]})
         if neigh:
-            pos = sum(1 for p in neigh if compute_stats(run(p, start, wf_end)).expectancy > 0)
+            pos = sum(1 for p in neigh
+                      if compute_stats(_resolved(run(p, start, wf_end), wf_end, purge)).expectancy > 0)
             neighbor_share = pos / len(neigh)
     holdout = None
     if holdout_days and final_params:
-        holdout = compute_stats(run(final_params, wf_end + one, end))
+        holdout = compute_stats(run(final_params, wf_end + one + gap, end))
 
     is_stats = TradeStats(train_trades, 0, is_mean, is_mean, 0, 0, 0)
     reasons: list[str] = []

@@ -58,6 +58,8 @@ Since the peak only rises, the stop only ratchets up. Also: optional `take_profi
 | `trail_pct` | 0.25 |
 | `trail_activation_pct` | 0.20 |
 | `lock_trigger_pct` / `lock_floor_pct` | 0.50 / 0.30 |
+
+`lock_trigger_pct=None` turns the profit lock off. `validate()` rejects a lock that arms at or above `take_profit_pct`, because take-profit is checked first and that lock could never fire.
 | `exit_dte` / `max_hold_days` | 5 / 30 |
 | `target_dte` (`min`–`max`) | 30 (21–45) |
 | `otm_pct`, `min_bid`, `max_spread_pct` | 0.02, 0.20, 0.10 |
@@ -80,7 +82,11 @@ mkdir -p /tmp/odesk && tar -xzf tests/fixtures/odesk/data.tar.gz -C /tmp/odesk
 python -m src.odesk /tmp/odesk/data
 ```
 
-It prints the trade summary (mean, t-stat, median, win rate, profit factor), a $2k one-lot bankroll run, and a walk-forward verdict.
+It prints the trade summary (mean, t-stat, median, win rate, profit factor) and a $2k one-lot bankroll run. It then runs two walk-forwards:
+- one on the frozen exits;
+- one where each 365-day training window picks the best setting from `engine.EXIT_GRID`: take-profit 40% or 80%, profit lock off, +20% or +30% trigger, 10% or 15% floor.
+
+`stats.walk_forward` purges training and selection trades that exit after their window (`purge=True`, the default). `embargo_days` leaves a gap before each test window and before the holdout; the CLI uses the 21-day max hold. The frozen study keeps `FROZEN_EXITS` with the lock off: its original +50% lock never fired under the +40% take-profit, so its results are unchanged.
 
 `tests/odesk/` checks the engine against behaviour fixtures captured from the original scripts in `tests/fixtures/odesk/behaviours/`. The saved EOD data ships as `tests/fixtures/odesk/data.tar.gz` and is unpacked to the temp dir on first use. The checks cover:
 - the 384-trade tape

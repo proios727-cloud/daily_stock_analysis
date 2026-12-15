@@ -29,7 +29,7 @@ def stop_level(entry: float, peak: float, params: ExitParams) -> tuple[float, st
     peak_gain = peak / entry - 1
     if peak_gain >= params.trail_activation_pct:
         candidates.append((peak * (1 - params.trail_pct), "trailing_stop"))
-    if peak_gain >= params.lock_trigger_pct:
+    if params.lock_trigger_pct is not None and peak_gain >= params.lock_trigger_pct:
         candidates.append((entry * (1 + params.lock_floor_pct), "profit_lock"))
     return max(candidates, key=lambda c: c[0])
 

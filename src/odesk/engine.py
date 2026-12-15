@@ -1,7 +1,7 @@
 """Desk C backtest engine."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
@@ -77,10 +77,44 @@ def run(plan, paths, bars, ex):
     return trades, missing, log
 
 
-def run_desk_c(data_dir):
+# The original Desk C study. Its +50% lock could never fire under the +40%
+# take-profit, so it is written here as "no profit lock" (same results).
+FROZEN_EXITS = ExitParams(take_profit_pct=0.40, max_hold_days=21, lock_trigger_pct=None)
+
+# Exit grid for the walk-forward. Every profit lock arms below every take-profit,
+# and None keeps "no lock" as a candidate so training can reject the lock.
+EXIT_GRID = {
+    "take_profit_pct": [0.40, 0.80],
+    "lock_trigger_pct": [None, 0.20, 0.30],
+    "lock_floor_pct": [0.10, 0.15],
+}
+
+
+def load_desk_c(data_dir):
     data_dir = Path(data_dir)
     plan = apply_exclusions(pd.read_csv(data_dir / "plan_c_all30.csv", dtype={"entry_date": str, "target_expiration": str}))
     paths = _data.load_paths([data_dir / "options_itm", data_dir / "options_c"])
     bars = {p.stem: _data.load_bars(p) for p in sorted((data_dir / "bars_tv").glob("*.csv"))}
-    ex = ExitParams(take_profit_pct=0.40, max_hold_days=21)
-    return run(plan, paths, bars, ex)
+    return plan, paths, bars
+
+
+def run_desk_c(data_dir, ex=FROZEN_EXITS):
+    ex.validate()
+    return run(*load_desk_c(data_dir), ex)
+
+
+def desk_c_runner(data_dir, base=FROZEN_EXITS):
+    """Return run(params, start, end) for stats.walk_forward. Each exit setting
+    is simulated once over the full plan, then sliced by entry date."""
+    plan, paths, bars = load_desk_c(data_dir)
+    cache = {}
+
+    def run_params(params, start, end):
+        key = tuple(sorted(params.items()))
+        if key not in cache:
+            ex = replace(base, **params)
+            ex.validate()
+            cache[key] = run(plan, paths, bars, ex)[0]
+        return [t for t in cache[key] if start <= t.entry_date <= end]
+
+    return run_params

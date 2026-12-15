@@ -65,7 +65,7 @@ class ExitParams:
     stop_loss_pct: float = 0.35        # hard stop: exit if mark <= entry * (1 - stop_loss_pct)
     trail_pct: float = 0.25            # trailing stop: exit if mark <= peak * (1 - trail_pct)
     trail_activation_pct: float = 0.20  # arm the trail only after peak gain >= this, so the hard stop governs early
-    lock_trigger_pct: float = 0.50     # once peak gain >= this ...
+    lock_trigger_pct: Optional[float] = 0.50  # once peak gain >= this ... (None = no profit lock)
     lock_floor_pct: float = 0.30       # ... the stop can never sit below entry * (1 + lock_floor_pct)
     take_profit_pct: Optional[float] = None  # optional fixed target, None = off
     exit_dte: int = 5                  # close when calendar days to expiry <= this
@@ -81,8 +81,13 @@ class ExitParams:
             raise ValueError("stop_loss_pct must be in (0, 1)")
         if not 0 < self.trail_pct < 1:
             raise ValueError("trail_pct must be in (0, 1)")
-        if self.lock_floor_pct > self.lock_trigger_pct:
-            raise ValueError("lock_floor_pct must not exceed lock_trigger_pct")
+        if self.lock_trigger_pct is not None:
+            if self.lock_floor_pct > self.lock_trigger_pct:
+                raise ValueError("lock_floor_pct must not exceed lock_trigger_pct")
+            if self.take_profit_pct is not None and self.lock_trigger_pct >= self.take_profit_pct:
+                # take-profit is checked first, so the mark exits before the lock can arm
+                raise ValueError("lock_trigger_pct must be below take_profit_pct, "
+                                 "or set lock_trigger_pct=None to run without a profit lock")
 
 
 @dataclass(frozen=True)
