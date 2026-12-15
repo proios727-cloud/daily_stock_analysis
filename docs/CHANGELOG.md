@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- 新条目格式：- [类型] 描述（类型取值：新功能/改进/修复/文档/测试/chore）-->
 <!-- 每条独立一行追加到本段末尾，无需分类标题，合并时冲突最小 -->
+- [新功能] 新增 `src/odesk/` Desk C 期权研究回测引擎（`python -m src.odesk <data_dir>`），复用 `src/options/exits.py` 退出规则，`tests/odesk/` 以原脚本行为夹具校验结果一致性，详见 `docs/options-backtest.md`。
+- [修复] 期权回测：报价提前中断时按最后买价 `end_of_data` 退出，不再误按到期内在价值结算；资金曲线结束段计入未平仓成本，修正最大回撤被高估的问题。
 - [修复] Telegram 推送按 UTF-16 长度判断与分段，修复含大量 emoji 的报告超出 4096 限制导致发送失败的问题。
 - [chore] 新增 `/brain` 编排 skill 与只读子 agent `brain`（最高档模型、高 effort，仅用于决策点）、`opus-checker`（构建后检查）、`sonnet-checker`（数值核对），并在 `.claude/settings.json` 声明实验性 `advisorModel`。
 - [新功能] 新增 `src/options/` 单腿买入期权权利金回测（`python -m src.options`）：以 `strategies/*.yaml` 的机械化信号入场，按 EOD 买价/卖价成交，支持硬止损、追踪止损与锁盈地板、到期/DTE 退出，按标的输出胜率、期望、最大回撤；数据源 ThetaData 优先、Alpha Vantage 兜底，详见 `docs/options-backtest.md`。

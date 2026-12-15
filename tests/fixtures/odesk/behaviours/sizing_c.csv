@@ -1,0 +1,10 @@
+policy,2024-26,start 2025,start 2026
+A 1 contract (current),"$16,063 dd72%",$117 dd94%,$219 dd89%
+B max 3 open,"$1,938 dd87%",$135 dd93%,$219 dd89%
+C max 3 open + vault 50% of new highs,"$6,496 dd56%",$135 dd93%,$219 dd89%
+D pause if last 10 closed avg < 0,"$2,686 dd27%",$934 dd57%,$728 dd77%
+E max 3 open + vault 50% + pause,"$2,112 dd41%",$909 dd55%,$728 dd77%
+F compound 5% of equity/trade,"$16,136 dd76%",$117 dd94%,$219 dd89%
+G compound 10%/trade,"$3,399 dd91%",$117 dd94%,$219 dd89%
+H compound 20%/trade,$143 dd99%,$153 dd92%,$219 dd89%
+I compound 5% + max 3 open + vault 50%,"$6,579 dd55%",$135 dd93%,$219 dd89%

@@ -50,7 +50,7 @@ The active stop is the **highest** of:
 - **Trailing stop**: peak × (1 − `trail_pct`), armed once peak gain ≥ `trail_activation_pct`.
 - **Profit lock**: once peak gain ≥ `lock_trigger_pct`, a floor at entry × (1 + `lock_floor_pct`). Example with defaults: after +50%, the trade can never close below about +30% at the mark.
 
-Since the peak only rises, the stop only ratchets up. Also: optional `take_profit_pct`, `exit_dte` (close when ≤ N calendar days to expiry), `max_hold_days`, and settlement at intrinsic if data runs to expiry. Commission `commission_per_contract` per side.
+Since the peak only rises, the stop only ratchets up. Also: optional `take_profit_pct`, `exit_dte` (close when ≤ N calendar days to expiry), `max_hold_days`, and settlement at intrinsic at expiry only when no `exit_dte` / `max_hold_days` date falls before expiration; if quotes simply stop early, the trade exits at the last bid (`end_of_data`). Commission `commission_per_contract` per side.
 
 | Param | Default |
 | --- | --- |
@@ -70,3 +70,22 @@ Defaults are starting guesses, not fitted values.
 - Fills at the closing NBBO; no extra slippage, no partial fills, one contract.
 - No early assignment or dividend handling.
 - Results are in-sample; use a walk-forward harness before trusting any parameter set.
+
+## Desk C research engine (`src/odesk/`)
+
+`src/odesk/` replays the frozen Desk C rules (bull trend + recent 20-day breakout, ATM monthly call) on saved EOD files, with no network access. It shares the exit rules with `src/options/exits.py`, so a fix to the exits applies to both.
+
+```bash
+mkdir -p /tmp/odesk && tar -xzf tests/fixtures/odesk/data.tar.gz -C /tmp/odesk
+python -m src.odesk /tmp/odesk/data
+```
+
+It prints the trade summary (mean, t-stat, median, win rate, profit factor), a $2k one-lot bankroll run, and a walk-forward verdict.
+
+`tests/odesk/` checks the engine against behaviour fixtures captured from the original scripts in `tests/fixtures/odesk/behaviours/`. The saved EOD data ships as `tests/fixtures/odesk/data.tar.gz` and is unpacked to the temp dir on first use. The checks cover:
+- the 384-trade tape
+- 2,000 random exit paths
+- the plans
+- the bankroll and sizing tables
+
+Paper research only. Ticker and date exclusions, and the 2024–2026 holiday table, are fixed in code to match the original study.

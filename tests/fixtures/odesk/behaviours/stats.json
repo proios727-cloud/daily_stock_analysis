@@ -1,0 +1,162 @@
+{
+ "run_c_stats": {
+  "ALL": {
+   "n": 384,
+   "mean": 0.02059305584660406,
+   "t": 0.6783472664610973,
+   "med": -0.26310638018367716,
+   "win": 0.4166666666666667,
+   "ex_top3": 0.003754344656246674,
+   "pf": 1.0812169377412308
+  },
+  "2024-25": {
+   "n": 270,
+   "mean": 0.04772679857054081,
+   "t": 1.2741593338064872,
+   "med": -0.21389069995925408,
+   "win": 0.43333333333333335,
+   "ex_top3": 0.024003398812659383,
+   "pf": 1.1938914101741838
+  },
+  "2026": {
+   "n": 114,
+   "mean": -0.043671071657456664,
+   "t": -0.863282167081348,
+   "med": -0.3849627879038213,
+   "win": 0.37719298245614036,
+   "ex_top3": -0.07747597145081983,
+   "pf": 0.8389067504168483
+  },
+  "empty": {
+   "n": 0
+  },
+  "three": {
+   "n": 3,
+   "mean": 0.24036216356380838,
+   "t": 0.6946499538435402,
+   "med": 0.429929026825454,
+   "win": 0.6666666666666666,
+   "ex_top3": 0.24036216356380838,
+   "pf": 2.673751857329799
+  }
+ },
+ "compute_stats": {
+  "ALL": {
+   "trades": 384,
+   "win_rate": 0.4166666666666667,
+   "avg_return": 0.020593055846604064,
+   "expectancy": 0.020593055846604064,
+   "profit_factor": 1.0812169377412308,
+   "total_return": 7.90773344509596,
+   "max_drawdown": 8.546811023293523,
+   "tstat": 0.6783472664610974,
+   "median_return": -0.26310638018367716
+  },
+  "first10": {
+   "trades": 10,
+   "win_rate": 0.4,
+   "avg_return": 0.031811346775670844,
+   "expectancy": 0.031811346775670844,
+   "profit_factor": 1.1312508691493792,
+   "total_return": 0.31811346775670846,
+   "max_drawdown": 1.1160935007083161,
+   "tstat": 0.16536973055204857,
+   "median_return": -0.2379233923510804
+  },
+  "empty": {
+   "trades": 0,
+   "win_rate": 0.0,
+   "avg_return": 0.0,
+   "expectancy": 0.0,
+   "profit_factor": 0.0,
+   "total_return": 0.0,
+   "max_drawdown": 0.0,
+   "tstat": 0.0,
+   "median_return": 0.0
+  }
+ },
+ "walk_forward": {
+  "verdict": "OVERFIT",
+  "reasons": [
+   "Pooled OOS expectancy is not positive.",
+   "Walk-forward efficiency -0.33 < 0.5: in-sample edge mostly disappears OOS.",
+   "OOS mean is not statistically significant (t=-0.38 < 2.0); the edge may come from a few outsized winners.",
+   "Only 33% of OOS folds profitable (< 60%).",
+   "Final untouched holdout is not profitable."
+  ],
+  "efficiency": -0.33102175331392564,
+  "profitable_fold_share": 0.3333333333333333,
+  "oos": {
+   "trades": 196,
+   "win_rate": 0.3979591836734694,
+   "avg_return": -0.01573287950304919,
+   "expectancy": -0.01573287950304919,
+   "profit_factor": 0.9414933916837944,
+   "total_return": -3.083644382597641,
+   "max_drawdown": 19.059699145827864,
+   "tstat": -0.38456048493095674,
+   "median_return": -0.3640560362690244
+  },
+  "holdout": {
+   "trades": 41,
+   "win_rate": 0.3902439024390244,
+   "avg_return": -0.013627204080649064,
+   "expectancy": -0.013627204080649064,
+   "profit_factor": 0.9499294493771528,
+   "total_return": -0.5587153673066116,
+   "max_drawdown": 3.941835122146979,
+   "tstat": -0.1453394103039403,
+   "median_return": -0.38337182448036944
+  },
+  "folds": [
+   {
+    "train_start": "2024-01-02",
+    "train_end": "2024-12-31",
+    "test_start": "2025-01-01",
+    "test_end": "2025-03-31",
+    "test_n": 21,
+    "test_exp": -0.19669552449161554
+   },
+   {
+    "train_start": "2024-04-01",
+    "train_end": "2025-03-31",
+    "test_start": "2025-04-01",
+    "test_end": "2025-06-29",
+    "test_n": 39,
+    "test_exp": 0.31696174433373664
+   },
+   {
+    "train_start": "2024-06-30",
+    "train_end": "2025-06-29",
+    "test_start": "2025-06-30",
+    "test_end": "2025-09-27",
+    "test_n": 37,
+    "test_exp": -0.051977664493682796
+   },
+   {
+    "train_start": "2024-09-28",
+    "train_end": "2025-09-27",
+    "test_start": "2025-09-28",
+    "test_end": "2025-12-26",
+    "test_n": 30,
+    "test_exp": -0.2155265490962692
+   },
+   {
+    "train_start": "2024-12-27",
+    "train_end": "2025-12-26",
+    "test_start": "2025-12-27",
+    "test_end": "2026-03-26",
+    "test_n": 24,
+    "test_exp": -0.29961811644018094
+   },
+   {
+    "train_start": "2025-03-27",
+    "train_end": "2026-03-26",
+    "test_start": "2026-03-27",
+    "test_end": "2026-06-24",
+    "test_n": 45,
+    "test_exp": 0.09478352125398307
+   }
+  ]
+ }
+}

@@ -190,3 +190,15 @@ def test_fallback_provider_moves_on():
     fp = FallbackProvider([Broken(), Good()])
     assert fp.chain("SPY", D0, "call", 45) == ["ok"]
     assert fp.history(C, D0, D0) == ["ok"]
+
+
+def test_truncated_quotes_do_not_settle_at_expiry():
+    """Quotes that stop before dte_exit/max_hold must exit at the last bid, not intrinsic at expiry."""
+    from datetime import date, timedelta
+    from src.options.exits import evaluate_exit
+    from src.options.models import ExitParams, OptionContract, OptionQuote
+    c = OptionContract("SPY", date(2024, 6, 21), 500.0, "call")
+    e = date(2024, 5, 17)
+    path = [OptionQuote(c, e + timedelta(days=i), 2.0, 2.1) for i in range(0, 4)]
+    d = evaluate_exit(2.1, path, c.expiration, ExitParams(), e, underlying_close_at_expiry=490.0)
+    assert d.reason == "end_of_data" and d.price == 2.0

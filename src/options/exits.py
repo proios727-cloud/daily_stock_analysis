@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Optional, Sequence
 
 from .models import ExitParams, OptionQuote
@@ -69,8 +69,13 @@ def evaluate_exit(
         if held >= params.max_hold_days:
             return ExitDecision(quote.day, quote.bid, "max_hold", peak)
 
-    # Path ran out before any rule fired: settle at expiry or last quote.
-    if underlying_close_at_expiry is not None and (last is None or last.day < expiration):
+    # Path ran out before any rule fired. Settle at expiry intrinsic only when the
+    # position would really be held to expiration (no dte_exit / max_hold date
+    # falls before it); otherwise quotes merely stopped early, so use the last bid.
+    forced_exit = min(expiration - timedelta(days=params.exit_dte),
+                      entry_date + timedelta(days=params.max_hold_days))
+    if (underlying_close_at_expiry is not None and forced_exit >= expiration
+            and (last is None or last.day < expiration)):
         contract = path[0].contract if path else None
         if contract is not None:
             intrinsic = (
