@@ -1,0 +1,154 @@
+//@version=5
+//@@HEADER@@
+indicator("DSA Options Desk — TA Alerts", shorttitle="DSA Desk", overlay=true, max_lines_count=50)
+
+t = syminfo.ticker
+
+// ═════════ 1. Desk levels per ticker (generated) ═════════
+//@@LEVELS@@
+
+// ═════════ 2. Trend & volatility indicators ═════════
+e10  = ta.ema(close, 10)
+e20  = ta.ema(close, 20)
+s50  = ta.sma(close, 50)
+s200 = ta.sma(close, 200)
+vw   = ta.vwap(hlc3)
+[bbMid, bbUp, bbLo] = ta.bb(close, 20, 2.0)
+atr  = ta.atr(14)
+[st, stDir] = ta.supertrend(3.0, 10)      // stDir < 0 = uptrend
+dcHi = ta.highest(high, 20)[1]              // 20-bar Donchian breakout levels
+dcLo = ta.lowest(low, 20)[1]
+
+// Momentum
+r = ta.rsi(close, 14)
+[macdLine, sigLine, _] = ta.macd(close, 12, 26, 9)
+volAvg   = ta.sma(volume, 20)
+volSpike = volume > 1.5 * volAvg
+
+// ═════════ 3. Chart patterns ═════════
+// Swing pivots (support/resistance) and RSI divergence
+ph = ta.pivothigh(high, 5, 5)
+pl = ta.pivotlow(low, 5, 5)
+phFound = not na(ph)
+plFound = not na(pl)
+lastRes = ta.valuewhen(phFound, high[5], 0)
+lastSup = ta.valuewhen(plFound, low[5], 0)
+
+lowNow  = ta.valuewhen(plFound, low[5], 0)
+lowPrev = ta.valuewhen(plFound, low[5], 1)
+rsiLowNow  = ta.valuewhen(plFound, r[5], 0)
+rsiLowPrev = ta.valuewhen(plFound, r[5], 1)
+bullDiv = plFound and lowNow < lowPrev and rsiLowNow > rsiLowPrev
+
+highNow  = ta.valuewhen(phFound, high[5], 0)
+highPrev = ta.valuewhen(phFound, high[5], 1)
+rsiHighNow  = ta.valuewhen(phFound, r[5], 0)
+rsiHighPrev = ta.valuewhen(phFound, r[5], 1)
+bearDiv = phFound and highNow > highPrev and rsiHighNow < rsiHighPrev
+
+// Double bottom / double top: two pivots within 1.5% of each other
+dblBottom = plFound and math.abs(lowNow - lowPrev) / lowPrev < 0.015
+dblTop    = phFound and math.abs(highNow - highPrev) / highPrev < 0.015
+
+// Candlesticks
+body      = math.abs(close - open)
+upWick    = high - math.max(close, open)
+loWick    = math.min(close, open) - low
+bullEngulf = close > open and close[1] < open[1] and close >= open[1] and open <= close[1]
+bearEngulf = close < open and close[1] > open[1] and close <= open[1] and open >= close[1]
+hammer     = loWick >= 2 * body and upWick <= body and body > 0
+shootStar  = upWick >= 2 * body and loWick <= body and body > 0
+insideBar  = high < high[1] and low > low[1]
+
+// ═════════ 4. Plots ═════════
+plot(e10,  "EMA10",  color=color.new(color.teal, 0))
+plot(e20,  "EMA20",  color=color.new(color.orange, 0))
+plot(s50,  "SMA50",  color=color.new(color.purple, 0), linewidth=2)
+plot(s200, "SMA200", color=color.new(color.black, 0), linewidth=2)
+plot(vw,   "VWAP",   color=color.new(color.fuchsia, 30))
+plot(bbUp, "BB upper", color=color.new(color.gray, 50))
+plot(bbLo, "BB lower", color=color.new(color.gray, 50))
+plot(st,   "Supertrend", color=stDir < 0 ? color.green : color.red, style=plot.style_linebr)
+plot(trig,     "Trigger",      color=color.new(color.blue, 0),  style=plot.style_linebr, linewidth=2)
+plot(be,       "Breakeven",    color=color.new(color.green, 0), style=plot.style_linebr, linewidth=2)
+plot(inval,    "Invalidation", color=color.new(color.red, 0),   style=plot.style_linebr, linewidth=2)
+//@@EXTRA_PLOTS@@
+
+plotshape(bullEngulf, "Bull engulfing", shape.triangleup,   location.belowbar, color.green,  size=size.tiny)
+plotshape(bearEngulf, "Bear engulfing", shape.triangledown, location.abovebar, color.red,    size=size.tiny)
+plotshape(hammer,     "Hammer",         shape.diamond,      location.belowbar, color.lime,   size=size.tiny)
+plotshape(shootStar,  "Shooting star",  shape.diamond,      location.abovebar, color.orange, size=size.tiny)
+plotshape(bullDiv,    "RSI bull divergence", shape.labelup,   location.belowbar, color.green, text="Div", textcolor=color.white, offset=-5)
+plotshape(bearDiv,    "RSI bear divergence", shape.labeldown, location.abovebar, color.red,   text="Div", textcolor=color.white, offset=-5)
+
+// ═════════ 5. Conditions ═════════
+upTrig = ta.crossover(close, trig)
+dnTrig = ta.crossunder(close, trig)
+upBe   = ta.crossover(close, be)
+dnBe   = ta.crossunder(close, be)
+upInv  = ta.crossover(close, inval)
+dnInv  = ta.crossunder(close, inval)
+trigHit = bearish ? dnTrig : upTrig
+beHit   = bearish ? dnBe   : upBe
+invHit  = bearish ? upInv  : dnInv
+
+momOK   = bearish ? (r < 50 and macdLine < sigLine) : (r > 50 and macdLine > sigLine)
+trendOK = bearish ? (stDir > 0 and close < vw) : (stDir < 0 and close > vw)
+confirmHit = trigHit and momOK and trendOK and volSpike     // confluence entry (unbacktested; rare)
+
+//@@EXTRA_CONDS@@
+
+s50D  = request.security(syminfo.tickerid, "D", ta.sma(close, 50))
+s200D = request.security(syminfo.tickerid, "D", ta.sma(close, 200))
+goldenX  = ta.crossover(s50D, s200D)
+deathX   = ta.crossunder(s50D, s200D)
+stFlipUp = ta.change(stDir) < 0
+stFlipDn = ta.change(stDir) > 0
+dcBreakUp = ta.crossover(close, dcHi)
+dcBreakDn = ta.crossunder(close, dcLo)
+bbSqueeze = (bbUp - bbLo) / bbMid < ta.lowest((bbUp - bbLo) / bbMid, 120)[1] * 1.05
+macdBull = ta.crossover(macdLine, sigLine)
+macdBear = ta.crossunder(macdLine, sigLine)
+
+// ═════════ 6. Alerts ═════════
+alertcondition(trigHit,     "01 Entry trigger",                    "DSA {{ticker}}: entry trigger crossed at {{close}}")
+alertcondition(confirmHit,  "02 Confluence entry",                 "DSA {{ticker}}: trigger + RSI/MACD + Supertrend/VWAP + volume spike at {{close}}")
+alertcondition(beHit,       "03 Option breakeven reached",         "DSA {{ticker}}: option breakeven crossed at {{close}} — take-profit zone")
+alertcondition(invHit,      "04 Invalidation",                     "DSA {{ticker}}: invalidation crossed at {{close}} — review exit")
+//@@EXTRA_ALERTS@@
+alertcondition(dcBreakUp,   "10 20-bar breakout up",               "DSA {{ticker}}: Donchian 20 breakout up at {{close}}")
+alertcondition(dcBreakDn,   "11 20-bar breakdown",                 "DSA {{ticker}}: Donchian 20 breakdown at {{close}}")
+alertcondition(stFlipUp,    "12 Supertrend flip up",               "DSA {{ticker}}: Supertrend turned bullish at {{close}}")
+alertcondition(stFlipDn,    "13 Supertrend flip down",             "DSA {{ticker}}: Supertrend turned bearish at {{close}}")
+alertcondition(macdBull,    "14 MACD bull cross",                  "DSA {{ticker}}: MACD crossed above signal at {{close}}")
+alertcondition(macdBear,    "15 MACD bear cross",                  "DSA {{ticker}}: MACD crossed below signal at {{close}}")
+alertcondition(bullDiv,     "16 RSI bullish divergence",           "DSA {{ticker}}: RSI bullish divergence confirmed at {{close}}")
+alertcondition(bearDiv,     "17 RSI bearish divergence",           "DSA {{ticker}}: RSI bearish divergence confirmed at {{close}}")
+alertcondition(dblBottom,   "18 Equal-low pivot pair",             "DSA {{ticker}}: two pivot lows within 1.5% at {{close}} (possible double bottom)")
+alertcondition(dblTop,      "19 Equal-high pivot pair",            "DSA {{ticker}}: two pivot highs within 1.5% at {{close}} (possible double top)")
+alertcondition(bullEngulf and volSpike, "20 Bull engulfing + volume", "DSA {{ticker}}: bullish engulfing on 1.5x volume at {{close}}")
+alertcondition(bearEngulf and volSpike, "21 Bear engulfing + volume", "DSA {{ticker}}: bearish engulfing on 1.5x volume at {{close}}")
+alertcondition(hammer and close < bbLo * 1.01, "22 Hammer at lower BB", "DSA {{ticker}}: hammer at lower Bollinger at {{close}}")
+alertcondition(shootStar and close > bbUp * 0.99, "23 Shooting star at upper BB", "DSA {{ticker}}: shooting star at upper Bollinger at {{close}}")
+alertcondition(bbSqueeze,   "24 Bollinger squeeze",                "DSA {{ticker}}: Bollinger width near 120-bar low — breakout setup")
+alertcondition(goldenX,     "25 Golden cross 50/200",              "DSA {{ticker}}: SMA50 crossed above SMA200 at {{close}}")
+alertcondition(deathX,      "26 Death cross 50/200",               "DSA {{ticker}}: SMA50 crossed below SMA200 at {{close}}")
+
+// ═════════ 7. One-alert-per-ticker digest (use "Any alert() function call") ═════════
+if barstate.isconfirmed
+    msg = ""
+    msg := trigHit     ? msg + " | entry trigger"       : msg
+    msg := confirmHit  ? msg + " | CONFLUENCE entry"    : msg
+    msg := beHit       ? msg + " | option breakeven"    : msg
+    msg := invHit      ? msg + " | INVALIDATION"        : msg
+    //@@EXTRA_DIGEST@@
+    msg := dcBreakUp   ? msg + " | 20-bar breakout"     : msg
+    msg := dcBreakDn   ? msg + " | 20-bar breakdown"    : msg
+    msg := stFlipUp    ? msg + " | Supertrend up"       : msg
+    msg := stFlipDn    ? msg + " | Supertrend down"     : msg
+    msg := bullDiv     ? msg + " | RSI bull div"        : msg
+    msg := bearDiv     ? msg + " | RSI bear div"        : msg
+    msg := goldenX     ? msg + " | golden cross (D)"    : msg
+    msg := deathX      ? msg + " | death cross (D)"     : msg
+    if str.length(msg) > 0
+        alert("DSA " + syminfo.ticker + " @ " + str.tostring(close) + msg, alert.freq_once_per_bar_close)

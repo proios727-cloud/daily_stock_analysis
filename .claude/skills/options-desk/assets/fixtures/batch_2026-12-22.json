@@ -1,0 +1,339 @@
+{
+ "count": 38,
+ "data": {
+  "OPRA:IWM270115C273.0": {
+   "bid": 1.79,
+   "ask": 1.83,
+   "delta": 0.2960692321494816,
+   "iv": 0.14577099583484446,
+   "theoPrice": 1.84,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115C276.0": {
+   "bid": 1.04,
+   "ask": 1.07,
+   "delta": 0.1988607712113363,
+   "iv": 0.14262458366309844,
+   "theoPrice": 1.07,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115C280.0": {
+   "bid": 0.49,
+   "ask": 0.51,
+   "delta": 0.10782327490866639,
+   "iv": 0.1425068140029907,
+   "theoPrice": 0.5,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115P249.0": {
+   "bid": 0.8,
+   "ask": 0.83,
+   "delta": -0.10681150390839271,
+   "iv": 0.22744716455655675,
+   "theoPrice": 0.82,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115P252.0": {
+   "bid": 1.04,
+   "ask": 1.07,
+   "delta": -0.13632036366286432,
+   "iv": 0.21484171832529986,
+   "theoPrice": 1.04,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115P256.0": {
+   "bid": 1.46,
+   "ask": 1.49,
+   "delta": -0.19190386504282123,
+   "iv": 0.19951669031500063,
+   "theoPrice": 1.49,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115P259.0": {
+   "bid": 1.93,
+   "ask": 1.95,
+   "delta": -0.24757519682388057,
+   "iv": 0.18758562803268433,
+   "theoPrice": 1.94,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115P262.0": {
+   "bid": 2.58,
+   "ask": 2.6,
+   "delta": -0.3195722583921398,
+   "iv": 0.17648943662643435,
+   "theoPrice": 2.58,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:IWM270115P264.0": {
+   "bid": 3.15,
+   "ask": 3.17,
+   "delta": -0.3771799575390082,
+   "iv": 0.1691346049308777,
+   "theoPrice": 3.12,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115C149.0": {
+   "bid": 2.39,
+   "ask": 2.42,
+   "delta": 0.25648425451326684,
+   "iv": 0.4841432474553584,
+   "theoPrice": 2.46,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115C150.0": {
+   "bid": 2.21,
+   "ask": 2.24,
+   "delta": 0.23901473980558235,
+   "iv": 0.4831876702606678,
+   "theoPrice": 2.24,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115C155.0": {
+   "bid": 1.42,
+   "ask": 1.44,
+   "delta": 0.16763474976263565,
+   "iv": 0.4872818022966385,
+   "theoPrice": 1.44,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115C157.5": {
+   "bid": 1.14,
+   "ask": 1.16,
+   "delta": 0.13840415014183327,
+   "iv": 0.4886635452508926,
+   "theoPrice": 1.14,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115C160.0": {
+   "bid": 0.93,
+   "ask": 0.94,
+   "delta": 0.11627963010688891,
+   "iv": 0.4956079214811326,
+   "theoPrice": 0.94,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115C165.0": {
+   "bid": 0.61,
+   "ask": 0.62,
+   "delta": 0.08106746395842858,
+   "iv": 0.5075403718248974,
+   "theoPrice": 0.62,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P120.0": {
+   "bid": 1.67,
+   "ask": 1.69,
+   "delta": -0.16077726423406863,
+   "iv": 0.5343645364046097,
+   "theoPrice": 1.69,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P125.0": {
+   "bid": 2.71,
+   "ask": 2.74,
+   "delta": -0.23709818834339322,
+   "iv": 0.5152085654437542,
+   "theoPrice": 2.68,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P128.0": {
+   "bid": 3.45,
+   "ask": 3.55,
+   "delta": -0.29354138027954546,
+   "iv": 0.5076818577945232,
+   "theoPrice": 3.5,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P130.0": {
+   "bid": 4.2,
+   "ask": 4.25,
+   "delta": -0.3343607220952418,
+   "iv": 0.5020095087587835,
+   "theoPrice": 4.2,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P133.0": {
+   "bid": 5.25,
+   "ask": 5.35,
+   "delta": -0.39979483971344,
+   "iv": 0.4927901931107044,
+   "theoPrice": 5.3,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P135.0": {
+   "bid": 6.15,
+   "ask": 6.2,
+   "delta": -0.4457339432964272,
+   "iv": 0.4885190568864345,
+   "theoPrice": 6.2,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P137.0": {
+   "bid": 7.15,
+   "ask": 7.2,
+   "delta": -0.4915403822600686,
+   "iv": 0.4957404755055903,
+   "theoPrice": 7.3,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270115P138.0": {
+   "bid": 7.65,
+   "ask": 7.7,
+   "delta": -0.5142917471406252,
+   "iv": 0.4953861825168132,
+   "theoPrice": 7.85,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:NVDA270219P130.0": {
+   "bid": 7.4,
+   "ask": 7.6,
+   "delta": -0.36209370788042433,
+   "iv": 0.49428415670990933,
+   "theoPrice": 7.5,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115C410.0": {
+   "bid": 8.45,
+   "ask": 8.75,
+   "delta": 0.35218713988182687,
+   "iv": 0.3877385339720179,
+   "theoPrice": 8.8,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115C420.0": {
+   "bid": 5.8,
+   "ask": 6.05,
+   "delta": 0.2651512322576524,
+   "iv": 0.3840144421316463,
+   "theoPrice": 5.95,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115C430.0": {
+   "bid": 3.65,
+   "ask": 3.9,
+   "delta": 0.1905689866897301,
+   "iv": 0.38292334687647267,
+   "theoPrice": 3.85,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115C440.0": {
+   "bid": 2.39,
+   "ask": 2.54,
+   "delta": 0.13308670018902244,
+   "iv": 0.3819195419549942,
+   "theoPrice": 2.47,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115C450.0": {
+   "bid": 1.51,
+   "ask": 1.61,
+   "delta": 0.09076232755822973,
+   "iv": 0.38302416503429415,
+   "theoPrice": 1.57,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115P350.0": {
+   "bid": 3.2,
+   "ask": 3.4,
+   "delta": -0.13982469199624414,
+   "iv": 0.4335034675896167,
+   "theoPrice": 3.3,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115P360.0": {
+   "bid": 4.85,
+   "ask": 5.05,
+   "delta": -0.1972438160228636,
+   "iv": 0.4203260820358992,
+   "theoPrice": 4.9,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115P367.5": {
+   "bid": 6.4,
+   "ask": 6.75,
+   "delta": -0.2509578627625042,
+   "iv": 0.41264677529818566,
+   "theoPrice": 6.6,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115P375.0": {
+   "bid": 8.5,
+   "ask": 8.8,
+   "delta": -0.31203676760475857,
+   "iv": 0.40346224270761016,
+   "theoPrice": 8.65,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115P380.0": {
+   "bid": 10.15,
+   "ask": 10.55,
+   "delta": -0.35758034776854314,
+   "iv": 0.40002788193523886,
+   "theoPrice": 10.4,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "OPRA:TSLA270115P385.0": {
+   "bid": 12.05,
+   "ask": 12.45,
+   "delta": -0.4048065155114884,
+   "iv": 0.3920138629692665,
+   "theoPrice": 12.15,
+   "close": null,
+   "update_mode": "delayed_streaming_900"
+  },
+  "AMEX:IWM": {
+   "close": 266.62,
+   "high": 267.215,
+   "low": 265.41,
+   "update_mode": "streaming"
+  },
+  "NASDAQ:NVDA": {
+   "close": 135.9801,
+   "high": 136.45,
+   "low": 133.89,
+   "update_mode": "streaming"
+  },
+  "NASDAQ:TSLA": {
+   "close": 391.645,
+   "high": 392.03,
+   "low": 382.68,
+   "update_mode": "streaming"
+  }
+ },
+ "success": true
+}

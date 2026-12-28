@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [chore] 新增 `/brain` 编排 skill 与只读子 agent `brain`（最高档模型、高 effort，仅用于决策点）、`opus-checker`（构建后检查）、`sonnet-checker`（数值核对），并在 `.claude/settings.json` 声明实验性 `advisorModel`。
 - [新功能] 新增 `src/options/` 单腿买入期权权利金回测（`python -m src.options`）：以 `strategies/*.yaml` 的机械化信号入场，按 EOD 买价/卖价成交，支持硬止损、追踪止损与锁盈地板、到期/DTE 退出，按标的输出胜率、期望、最大回撤；数据源 ThetaData 优先、Alpha Vantage 兜底，详见 `docs/options-backtest.md`。
 - [chore] 子 agent 默认模型设为轻量档（`env.CLAUDE_CODE_SUBAGENT_MODEL`），新增中档 `map-builder` 负责需逐字复制的数据拉取。
+- [chore] 新增仓库协作 skill `.claude/skills/options-desk/`：OTM 期权日常工作流（同时点链报价与价差排序、多次独立观察确认、风险中性赔率测算、Pine 生成、TradingView 价格告警与看板数据），脚本仅用标准库，不影响 `src/` 主流程。
 
 ## [3.33.0] - 2026-10-15
 
