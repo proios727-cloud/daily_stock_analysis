@@ -11,7 +11,20 @@ alerts_created.json: list of {"alert_id", "symbol", "condition", "price"} for al
 import argparse
 import json
 import os
+import sys
 from datetime import datetime
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from desklib import opra_symbol, parse_opra  # noqa: E402
+
+
+def canon(sym):
+    """One spelling per contract, so C280 and C280.0 match."""
+    try:
+        o = parse_opra(sym)
+    except (ValueError, TypeError):
+        return sym
+    return opra_symbol(o["root"], o["expiry"], o["right"], o["strike"])
 
 
 def main():
@@ -23,7 +36,7 @@ def main():
     a = p.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     sized = json.load(open(a.sized))
-    ranked = {r["symbol"]: r for r in json.load(open(a.ranked))["all"]} if a.ranked else {}
+    ranked = {canon(r["symbol"]): r for r in json.load(open(a.ranked))["all"]} if a.ranked else {}
     created = json.load(open(a.created)) if a.created else []
     cmap = {(c["symbol"], c["condition"], round(float(c["price"]), 2)): c["alert_id"] for c in created}
     asof = sized["asof"]
@@ -34,7 +47,9 @@ def main():
         legs = pk["legs"]
         long_leg = next(l["symbol"] for l in legs if l["qty"] > 0)
         short_leg = next((l["symbol"] for l in legs if l["qty"] < 0), None)
-        rk = ranked.get(long_leg, {})
+        rk = ranked.get(canon(long_leg), {})
+        if rk.get("group_median") is None:
+            rk = {}  # chain too small for a median: no tight/looks figures
         rows.append({
             "id": pk["id"], "tier": pk["tier"], "label": pk["label"], "direction": pk["direction"],
             "status": pk["status"], "underlying": pk["underlying"], "long_symbol": long_leg, "short_symbol": short_leg or "",
@@ -61,6 +76,17 @@ def main():
                    "picks": ", ".join(x["picks"]), "alert_id": str(aid) if aid else "",
                    "state": "live" if aid else ("skipped: " + x["skip"] if x.get("skip") else "not created"),
                    "provisional": bool(x.get("provisional")), "expires": x["expiration"]})
+    # Alerts created on the account that no current spec names (e.g. a later level, or one kept
+    # from an earlier run) still exist and still fire, so list them too.
+    seen = {(x["symbol"], x["condition"], round(x["price"], 2)) for x in sized["alerts"]}
+    for c in created:
+        k = (c["symbol"], c["condition"], round(float(c["price"]), 2))
+        if k in seen:
+            continue
+        al.append({"key": f"{c['symbol']}|{c['condition']}|{float(c['price']):.2f}", "symbol": c["symbol"],
+                   "kind": c.get("kind", "level"), "condition": c["condition"].replace("_", " "),
+                   "price": float(c["price"]), "picks": c.get("picks", ""), "alert_id": str(c["alert_id"]),
+                   "state": "live", "provisional": False, "expires": c.get("expiration", "")})
     meta = [{"label": "Built by", "value": "options-desk/scripts/build_dashboard_data.py"},
             {"label": "Quotes as of", "value": asof},
             {"label": "Odds", "value": "Risk-neutral chance of finishing past breakeven at expiry, at the option's own IV. Not a forecast."},
