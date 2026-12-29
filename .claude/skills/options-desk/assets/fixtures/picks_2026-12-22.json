@@ -1,0 +1,22 @@
+{
+ "desk": "DSA options desk",
+ "picks": [
+  {"id": "iwm-262p", "tier": "Sensible", "label": "IWM 262P Jan15", "underlying": "AMEX:IWM", "direction": "bearish",
+   "legs": [{"symbol": "OPRA:IWM270115P262.0", "qty": 1}], "trigger": 264.40, "invalidation": 268.50,
+   "basis": "trigger = lose SMA10; invalidation = reclaim SMA20", "fill": null},
+  {"id": "tsla-410c", "tier": "Sensible", "label": "TSLA 410C Jan15", "underlying": "NASDAQ:TSLA", "direction": "bullish",
+   "legs": [{"symbol": "OPRA:TSLA270115C410.0", "qty": 1}], "trigger": 406.50, "invalidation": 381.70,
+   "basis": "trigger = R2 / prior high; invalidation = lose SMA20/50", "fill": null,
+   "extra_levels": [{"name": "Gap fill", "price": 408.35, "cross": "up"},
+                    {"name": "Range high", "price": 430.50, "cross": "up", "note": "50-day range high; 410/430 spread at max value"}]},
+  {"id": "tsla-410-430", "tier": "Cheaper", "label": "TSLA 410/430 call spread Jan15", "underlying": "NASDAQ:TSLA", "direction": "bullish",
+   "legs": [{"symbol": "OPRA:TSLA270115C410.0", "qty": 1}, {"symbol": "OPRA:TSLA270115C430.0", "qty": -1}],
+   "trigger": 406.50, "invalidation": 381.70, "basis": "same levels as the 410C", "fill": null},
+  {"id": "nvda-125p", "tier": "Potential", "label": "NVDA 125P Jan15", "underlying": "NASDAQ:NVDA", "direction": "bearish",
+   "legs": [{"symbol": "OPRA:NVDA270115P125.0", "qty": 1}], "trigger": 133.89, "invalidation": 140.18,
+   "basis": "trigger = break of the session low; invalidation = reclaim SMA20", "fill": null},
+  {"id": "nvda-160c", "tier": "Potential", "label": "NVDA 160C Jan15", "underlying": "NASDAQ:NVDA", "direction": "bullish",
+   "legs": [{"symbol": "OPRA:NVDA270115C160.0", "qty": 1}], "trigger": 146.00, "invalidation": 140.18,
+   "basis": "yesterday's pick - kept here to test withdrawal", "fill": null}
+ ]
+}

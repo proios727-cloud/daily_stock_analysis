@@ -1,0 +1,389 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.od { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.od-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.od-take { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 62rem; }
+.od-take b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.od-cards { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.od-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.od-card h2 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.od-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 var(--cds-gap-md); }
+.od-kpi-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.od-kpi { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0 0; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.od-kpi-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; min-height: 1.2em; }
+.od-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+.od-legend li { display: flex; align-items: center; gap: var(--cds-gap-xs); }
+.od-sw { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }
+.od-sw.inv { background: var(--color-bad); } .od-sw.trig { background: var(--cds-chart-reference); border: 2px solid var(--color-fg); box-sizing: border-box; }
+.od-sw.be { background: var(--color-ok); } .od-sw.live { background: var(--color-fg); border-radius: 1px; width: 0.2rem; height: 0.9rem; }
+.od-chart { position: relative; min-height: 14rem; }
+.od-chart svg { display: block; width: 100%; overflow: visible; }
+.od-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.od-chart .od-lane-label { fill: var(--color-fg); }
+.od-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.od-scroll { overflow-x: auto; }
+.od-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.od-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.od-table td { padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.od-table td.num, .od-table th.num { text-align: right; }
+.od-table tr.od-out td { color: var(--color-fg-muted); }
+.od-pill { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); }
+.od-pill.ok { color: var(--color-ok); } .od-pill.warn { color: var(--color-warn); } .od-pill.bad { color: var(--color-bad); }
+.od-good { color: var(--color-ok); } .od-warn { color: var(--color-warn); } .od-bad { color: var(--color-bad); }
+.od-notes summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.od-notes ul { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding-left: 1.2rem; }
+</style>
+
+<div class="od">
+  <header id="od-head">
+    <h1 class="od-title">Options desk</h1>
+    <p class="od-take" id="od-takeaway">At the last desk run (<b data-draw="take-asof" data-source="picks" data-field="snapshot_at" data-row="0" class="dash-skeleton">—</b> New York time), <b data-draw="take-ok" data-source="summary" data-field="waiting" data-row="0" class="dash-skeleton">—</b> picks were waiting for their entry trigger, <b data-draw="take-trig" data-source="summary" data-field="triggered" data-row="0" class="dash-skeleton">—</b> had already passed it and <b data-draw="take-wd" data-source="summary" data-field="withdrawn" data-row="0" class="dash-skeleton">—</b> were withdrawn after crossing their invalidation level. Live prices below come from TradingView; option quotes there run 15 minutes behind.</p>
+  </header>
+
+  <section class="od-cards" id="od-kpis">
+    <div class="od-card" id="od-kpi-active" data-embeddable>
+      <p class="od-kpi-label">Active picks</p>
+      <p class="od-kpi dash-skeleton" data-draw="kpi-active" data-source="summary" data-field="active" data-row="0">—</p>
+      <p class="od-kpi-note">Not withdrawn at the last desk run</p>
+    </div>
+    <div class="od-card" id="od-kpi-alerts" data-embeddable>
+      <p class="od-kpi-label">TradingView alerts live</p>
+      <p class="od-kpi dash-skeleton" data-draw="kpi-alerts" data-source="alerts_live">—</p>
+      <p class="od-kpi-note">Price alerts on your account, recorded by the desk</p>
+    </div>
+    <div class="od-card" id="od-kpi-nearest" data-embeddable>
+      <p class="od-kpi-label">Closest to its entry trigger (live)</p>
+      <p class="od-kpi dash-skeleton" data-draw="kpi-near" data-source="live">—</p>
+      <p class="od-kpi-note" data-draw="kpi-near-note">—</p>
+    </div>
+  </section>
+
+  <section class="od-card" id="od-map" data-embeddable>
+    <h2>Where each pick stands</h2>
+    <p class="od-sub">Each pick's levels as a % move from its price at the last desk run (0). The black tick is the live price.</p>
+    <ul class="od-legend">
+      <li><span class="od-sw inv"></span>Invalidation</li>
+      <li><span class="od-sw trig"></span>Entry trigger</li>
+      <li><span class="od-sw be"></span>Breakeven at expiry</li>
+      <li><span class="od-sw live"></span>Live price</li>
+    </ul>
+    <div class="od-chart" data-draw="levels-chart" data-source="levels live"></div>
+  </section>
+
+  <section class="od-card" id="od-picks">
+    <h2>Picks</h2>
+    <p class="od-sub">Cost and odds assume buying at the ask at the last run (the natural debit for a spread), unless a fill is recorded. Odds are the market-implied chance of finishing past breakeven at expiry, not a forecast.</p>
+    <div class="od-scroll">
+      <table class="od-table" data-source="picks" data-row-key="id">
+        <thead><tr>
+          <th data-field="tier">Tier</th>
+          <th data-field="label">Contract</th>
+          <th data-source="live" data-field="live_state">Live state</th>
+          <th class="num" data-source="live" data-field="spot">Live price</th>
+          <th class="num" data-source="live" data-field="bid">Option bid</th>
+          <th class="num" data-source="live" data-field="ask">Option ask</th>
+          <th class="num" data-field="cost_usd">Cost at run</th>
+          <th class="num" data-field="breakeven">Breakeven</th>
+          <th class="num" data-field="p_past_breakeven">Chance past BE</th>
+          <th class="num" data-field="spread_pct">Spread %</th>
+          <th class="num" data-field="typical_spread_pct">Typical %</th>
+          <th class="num" data-field="tight_looks">Tight checks</th>
+          <th class="num" data-source="live" data-field="dist_trigger_pct">To trigger</th>
+          <th class="num" data-source="live" data-field="dist_invalidation_pct">To invalidation</th>
+        </tr></thead>
+        <tbody data-draw="picks-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="od-card" id="od-alerts">
+    <h2>Price alerts</h2>
+    <p class="od-sub">Levels the desk worked out for each active pick. "Live" means the alert exists on your TradingView account; breakeven alerts are provisional until you record a fill.</p>
+    <div class="od-scroll">
+      <table class="od-table" data-source="alerts" data-row-key="key">
+        <thead><tr>
+          <th data-field="symbol">Symbol</th>
+          <th data-field="kind">Level</th>
+          <th data-field="condition">Fires on</th>
+          <th class="num" data-field="price">Price</th>
+          <th data-field="picks">For</th>
+          <th data-field="state">State</th>
+          <th data-field="alert_id">Alert ID</th>
+        </tr></thead>
+        <tbody data-draw="alert-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="od-notes" id="od-notes">
+    <summary>How the desk picks and sizes trades</summary>
+    <ul>
+      <li>Spread % is (ask − bid) ÷ mid. "Typical" is the median spread of the same chain (same stock and expiry, |delta| 0.10–0.40) quoted in the same batch. Tight means below typical, which lowers the cost of getting in and out. It says nothing about direction.</li>
+      <li>Tight checks counts separate desk runs at least 30 minutes apart where the contract was tight. The log started on Dec 22, 2026.</li>
+      <li>Chance past BE is the risk-neutral probability, at the option's own implied volatility, that the stock finishes beyond breakeven at expiry. It is a market-implied number, not a forecast, and no entry level here is backtested.</li>
+      <li>A pick is withdrawn once its stock trades through its invalidation level. Its alerts are not created.</li>
+      <li>Live state compares the live price to the pick's trigger and invalidation: waiting, past trigger, or invalidated.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.od = {
+  num: (v) => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v,
+  f2: (v) => window.od.num(v) === null ? '—' : (+v).toFixed(2),
+  usd: (v) => window.od.num(v) === null ? '—' : '$' + Math.round(+v).toLocaleString('en-US'),
+  pct: (v, d = 1) => window.od.num(v) === null ? '—' : (+v).toFixed(d) + '%',
+  spct: (v) => window.od.num(v) === null ? '—' : ((+v) > 0 ? '+' : (+v) < 0 ? '−' : '') + Math.abs(+v).toFixed(1) + '%',
+  prob: (v) => window.od.num(v) === null ? '—' : Math.round(+v * 100) + '%',
+  when: (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}).format(d); },
+  td: (tr, text, cls) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; tr.appendChild(c); return c; },
+  unskel: (el, st) => { if (st !== 'loading') el.classList.remove('dash-skeleton'); },
+};
+
+dash.loader('quotes', {
+  description: 'TradingView answers with an object keyed by symbol; this makes one row per symbol.',
+  fn: ({answer, items}) => {
+    const parse = (x) => { if (typeof x === 'string') { try { return JSON.parse(x); } catch (e) { return null; } } return x; };
+    const all = [answer, ...(items || [])].map(parse);
+    const hit = all.find((x) => x && typeof x === 'object' && x.data && typeof x.data === 'object' && !Array.isArray(x.data));
+    if (!hit) {
+      const err = all.find((x) => x && typeof x === 'object' && (x.error || x.message));
+      throw new Error(err ? String(err.error || err.message) : 'TradingView answer had no quotes');
+    }
+    if (hit.success === false) throw new Error(String(hit.error || hit.message || 'TradingView refused the request'));
+    const cols = ['symbol', 'close', 'high', 'low', 'bid', 'ask', 'iv', 'delta', 'update_mode'];
+    const rows = Object.entries(hit.data).map(([symbol, v]) => {
+      const r = {symbol};
+      for (const c of cols.slice(1)) r[c] = v && v[c] !== undefined ? v[c] : null;
+      return r;
+    });
+    return {columns: cols, rows, truncated: (hit.missing_count || 0) > 0};
+  },
+});
+
+dash.calc('summary', {
+  title: 'Picks by status at the last desk run',
+  description: 'Counts the picks file by status.',
+  inputs: ['picks'],
+  fn: (picks) => [{
+    active: picks.filter((p) => p.status !== 'withdraw').length,
+    waiting: picks.filter((p) => p.status === 'ok').length,
+    triggered: picks.filter((p) => p.status === 'triggered').length,
+    withdrawn: picks.filter((p) => p.status === 'withdraw').length,
+  }],
+});
+
+dash.calc('alerts_live', {
+  title: 'Alerts live on TradingView',
+  description: 'Alerts the desk recorded as created on the account.',
+  inputs: ['alerts'],
+  fn: (alerts) => alerts.filter((a) => a.state === 'live').length,
+});
+
+dash.calc('live', {
+  title: 'Live prices against each pick',
+  description: 'Live stock price, live option bid/ask (natural for spreads) and distance to trigger and invalidation.',
+  inputs: ['picks', 'quotes'],
+  fn: (picks, quotes) => {
+    const q = Object.fromEntries(quotes.map((r) => [r.symbol, r]));
+    const n = (v) => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+    return picks.map((p) => {
+      const u = q[p.underlying] || {}, L = q[p.long_symbol] || {}, S = p.short_symbol ? (q[p.short_symbol] || {}) : null;
+      const spot = n(u.close);
+      let bid = n(L.bid), ask = n(L.ask);
+      if (S) { bid = (bid !== null && n(S.ask) !== null) ? +(bid - n(S.ask)).toFixed(2) : null; ask = (ask !== null && n(S.bid) !== null) ? +(ask - n(S.bid)).toFixed(2) : null; }
+      const bull = p.direction === 'bullish';
+      let state = null;
+      if (p.status === 'withdraw') state = 'Withdrawn';
+      else if (spot !== null) state = (bull ? spot < p.invalidation : spot > p.invalidation) ? 'Invalidated' : ((bull ? spot >= p.trigger : spot <= p.trigger) ? 'Past trigger' : 'Waiting');
+      return {
+        id: p.id, label: p.label, live_state: state, spot, bid, ask,
+        dist_trigger_pct: spot ? +((p.trigger / spot - 1) * 100).toFixed(2) : null,
+        dist_invalidation_pct: spot ? +((p.invalidation / spot - 1) * 100).toFixed(2) : null,
+        move_since_run_pct: spot && p.spot_at_snapshot ? +((spot / p.spot_at_snapshot - 1) * 100).toFixed(2) : null,
+      };
+    });
+  },
+});
+
+dash.calc('levels', {
+  title: 'Pick levels as % from the run price',
+  description: 'Trigger, invalidation and breakeven as a % move from the stock price at the last desk run.',
+  inputs: ['picks'],
+  fn: (picks) => picks.filter((p) => p.status !== 'withdraw').map((p) => ({
+    id: p.id, label: p.label, direction: p.direction, spot: p.spot_at_snapshot,
+    trigger: p.trigger, invalidation: p.invalidation, breakeven: p.breakeven,
+    trigger_pct: +((p.trigger / p.spot_at_snapshot - 1) * 100).toFixed(2),
+    invalidation_pct: +((p.invalidation / p.spot_at_snapshot - 1) * 100).toFixed(2),
+    breakeven_pct: +((p.breakeven / p.spot_at_snapshot - 1) * 100).toFixed(2),
+  })),
+});
+</script>
+
+<script>
+(() => {
+  const od = window.od;
+  const simple = (name, src, get) => dash.draw(name, (el) => {
+    const d = dash.data(src);
+    od.unskel(el, d.status);
+    el.textContent = d.status === 'ok' && d.data != null ? get(d.data) : '—';
+  });
+  simple('take-asof', 'picks', (rows) => rows.length ? od.when(rows[0].snapshot_at) : '—');
+  simple('take-ok', 'summary', (r) => String(r[0].waiting));
+  simple('take-trig', 'summary', (r) => String(r[0].triggered));
+  simple('take-wd', 'summary', (r) => String(r[0].withdrawn));
+  simple('kpi-active', 'summary', (r) => String(r[0].active));
+  simple('kpi-alerts', 'alerts_live', (v) => String(v));
+
+  const nearest = () => {
+    const d = dash.data('live');
+    if (d.status !== 'ok' || !d.data) return null;
+    const act = d.data.filter((r) => r.live_state === 'Waiting' && r.dist_trigger_pct !== null);
+    if (!act.length) return null;
+    return act.reduce((a, b) => (Math.abs(b.dist_trigger_pct) < Math.abs(a.dist_trigger_pct) ? b : a));
+  };
+  dash.draw('kpi-near', (el) => {
+    const d = dash.data('live');
+    od.unskel(el, d.status);
+    const r = nearest();
+    el.replaceChildren();
+    if (!r) { el.textContent = '—'; return; }
+    const s = document.createElement('span');
+    s.dataset.source = 'live'; s.dataset.field = 'dist_trigger_pct'; s.dataset.where = 'id=' + encodeURIComponent(r.id);
+    s.textContent = od.spct(r.dist_trigger_pct);
+    el.appendChild(s);
+  });
+  dash.draw('kpi-near-note', (el) => {
+    const r = nearest();
+    const d = dash.data('live');
+    el.textContent = r ? r.label + ' — move needed to reach its entry trigger' : (d.status === 'error' ? 'Live prices did not load' : (d.status === 'ok' ? 'No pick is waiting on its trigger' : '—'));
+  });
+
+  dash.draw('picks-rows', (tb) => {
+    const p = dash.data('picks'), l = dash.data('live');
+    tb.replaceChildren();
+    if (p.status !== 'ok') {
+      const tr = document.createElement('tr');
+      od.td(tr, p.status === 'error' ? 'The picks file did not load.' : 'Loading…').colSpan = 14;
+      tb.appendChild(tr); return;
+    }
+    const live = l.status === 'ok' && l.data ? Object.fromEntries(l.data.map((r) => [r.id, r])) : {};
+    for (const r of p.data) {
+      const x = live[r.id] || {};
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      if (r.status === 'withdraw') tr.className = 'od-out';
+      od.td(tr, r.tier);
+      od.td(tr, r.label);
+      const st = r.status === 'withdraw' ? 'Withdrawn' : (x.live_state || (l.status === 'error' ? 'No live data' : '—'));
+      const c = od.td(tr, '');
+      const pill = document.createElement('span');
+      pill.className = 'od-pill ' + ({'Waiting': 'ok', 'Past trigger': 'warn', 'Invalidated': 'bad', 'Withdrawn': 'bad'}[st] || '');
+      pill.textContent = st; c.appendChild(pill);
+      od.td(tr, od.f2(x.spot), 'num');
+      od.td(tr, od.f2(x.bid), 'num');
+      od.td(tr, od.f2(x.ask), 'num');
+      od.td(tr, od.usd(r.cost_usd), 'num');
+      od.td(tr, od.f2(r.breakeven), 'num');
+      od.td(tr, od.prob(r.p_past_breakeven), 'num');
+      const sp = od.td(tr, od.pct(r.spread_pct, 2), 'num');
+      if (r.tight === true) sp.classList.add('od-good');
+      od.td(tr, od.pct(r.typical_spread_pct, 2), 'num');
+      od.td(tr, od.num(r.tight_looks) === null ? '—' : r.tight_looks + ' of ' + r.looks, 'num');
+      od.td(tr, od.spct(x.dist_trigger_pct), 'num');
+      od.td(tr, od.spct(x.dist_invalidation_pct), 'num');
+      tb.appendChild(tr);
+    }
+  });
+
+  dash.draw('alert-rows', (tb) => {
+    const a = dash.data('alerts');
+    tb.replaceChildren();
+    if (a.status !== 'ok') {
+      const tr = document.createElement('tr');
+      od.td(tr, a.status === 'error' ? 'The alerts file did not load.' : 'Loading…').colSpan = 7;
+      tb.appendChild(tr); return;
+    }
+    for (const r of a.data) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.key;
+      od.td(tr, r.symbol);
+      od.td(tr, r.kind + (r.provisional ? ' (provisional)' : ''));
+      od.td(tr, r.condition);
+      od.td(tr, od.f2(r.price), 'num');
+      od.td(tr, r.picks);
+      const s = od.td(tr, r.state);
+      s.className = r.state === 'live' ? 'od-good' : (String(r.state).startsWith('skipped') ? 'od-warn' : '');
+      od.td(tr, r.alert_id || '—');
+      tb.appendChild(tr);
+    }
+  });
+
+  dash.draw('levels-chart', {
+    mount: (el) => {
+      const svg = d3.select(el).append('svg').attr('role', 'img');
+      const tip = d3.select(el).append('div').attr('class', 'od-tip').style('display', 'none');
+      return {svg, tip};
+    },
+    update: (el, {svg, tip}) => {
+      const lv = dash.data('levels'), lvLive = dash.data('live');
+      svg.selectAll('*').remove();
+      if (lv.status !== 'ok' || !lv.data || !lv.data.length) {
+        svg.attr('height', 40).attr('aria-label', 'No active picks to chart');
+        svg.append('text').attr('x', 0).attr('y', 20).text(lv.status === 'error' ? 'The picks file did not load.' : (lv.status === 'ok' ? 'No active picks.' : 'Loading…'));
+        return;
+      }
+      const rows = lv.data;
+      const live = lvLive.status === 'ok' && lvLive.data ? Object.fromEntries(lvLive.data.map((r) => [r.id, r])) : {};
+      const W = el.clientWidth || 600, laneH = 56, top = 8, bottom = 28, m = {l: 12, r: 12};
+      const H = top + rows.length * laneH + bottom;
+      const vals = rows.flatMap((r) => [r.trigger_pct, r.invalidation_pct, r.breakeven_pct, 0, live[r.id] ? live[r.id].move_since_run_pct : 0].filter((v) => v !== null));
+      const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.08 || 1;
+      const x = d3.scaleLinear().domain([lo - pad, hi + pad]).range([m.l, W - m.r]);
+      svg.attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+        .attr('aria-label', 'For each active pick, its invalidation, entry trigger and breakeven as a percent move from the price at the last desk run, with the live price marked.');
+      const ticks = x.ticks(Math.max(3, Math.floor(W / 90)));
+      svg.append('g').selectAll('line').data(ticks).join('line')
+        .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top).attr('y2', H - bottom)
+        .style('stroke', (d) => d === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)');
+      svg.append('g').selectAll('text').data(ticks).join('text')
+        .attr('x', (d) => x(d)).attr('y', H - 8).attr('text-anchor', 'middle')
+        .text((d) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '%');
+      const show = (ev, txt) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('display', null).text(txt);
+        const tw = tip.node().offsetWidth;
+        tip.style('left', Math.max(0, Math.min(px + 10, el.clientWidth - tw)) + 'px').style('top', (py - 34) + 'px');
+      };
+      const hide = () => tip.style('display', 'none');
+      rows.forEach((r, i) => {
+        const y = top + i * laneH + 34;
+        const g = svg.append('g');
+        g.append('text').attr('class', 'od-lane-label').attr('x', m.l).attr('y', y - 16)
+          .text(r.label + ' · ' + r.direction + ' · run price ' + (+r.spot).toFixed(2));
+        const pts = [r.invalidation_pct, r.trigger_pct, r.breakeven_pct];
+        g.append('line').attr('x1', x(Math.min(...pts))).attr('x2', x(Math.max(...pts))).attr('y1', y).attr('y2', y)
+          .style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 3);
+        const marks = [
+          {k: 'Invalidation', v: r.invalidation, p: r.invalidation_pct, fill: 'var(--color-bad)', stroke: 'none'},
+          {k: 'Entry trigger', v: r.trigger, p: r.trigger_pct, fill: 'var(--cds-chart-reference)', stroke: 'var(--color-fg)'},
+          {k: 'Breakeven', v: r.breakeven, p: r.breakeven_pct, fill: 'var(--color-ok)', stroke: 'none'},
+        ];
+        g.selectAll('circle').data(marks).join('circle')
+          .attr('cx', (d) => x(d.p)).attr('cy', y).attr('r', 7)
+          .style('fill', (d) => d.fill).style('stroke', (d) => d.stroke).style('stroke-width', 2)
+          .on('pointerenter pointermove', (ev, d) => show(ev, `${r.label} · ${d.k} ${(+d.v).toFixed(2)} (${window.od.spct(d.p)})`))
+          .on('pointerleave', hide);
+        const lr = live[r.id];
+        if (lr && lr.move_since_run_pct !== null) {
+          g.append('rect').attr('x', x(lr.move_since_run_pct) - 1.5).attr('y', y - 11).attr('width', 3).attr('height', 22)
+            .style('fill', 'var(--color-fg)')
+            .on('pointerenter pointermove', (ev) => show(ev, `${r.label} · live price ${(+lr.spot).toFixed(2)} (${window.od.spct(lr.move_since_run_pct)} since run)`))
+            .on('pointerleave', hide);
+        }
+      });
+    },
+  });
+})();
+</script>
