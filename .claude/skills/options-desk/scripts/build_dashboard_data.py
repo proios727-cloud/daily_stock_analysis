@@ -63,7 +63,7 @@ def main():
             "max_multiple": m.get("max_multiple"), "basis": pk.get("basis", ""),
             "fill_price": (pk.get("fill") or {}).get("price"),
             "notes": "; ".join(pk.get("warnings", [])),
-            "snapshot_at": asof,
+            "snapshot_at": pk.get("asof", asof),  # per pick when picks came from different snapshots
         })
         for s in [pk["underlying"]] + [l["symbol"] for l in legs]:
             if s not in symbols and pk["status"] != "withdraw":
