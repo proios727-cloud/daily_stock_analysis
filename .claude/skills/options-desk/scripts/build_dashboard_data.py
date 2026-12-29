@@ -89,7 +89,7 @@ def main():
                    "state": "live", "provisional": False, "expires": c.get("expiration", "")})
     meta = [{"label": "Built by", "value": "options-desk/scripts/build_dashboard_data.py"},
             {"label": "Quotes as of", "value": asof},
-            {"label": "Odds", "value": "Risk-neutral chance of finishing past breakeven at expiry, at the option's own IV. Not a forecast."},
+            {"label": "Odds", "value": "Risk-neutral chance of finishing past breakeven at expiry, at the option's own IV and the chain-implied rate. Not a forecast."},
             {"label": "Cost basis", "value": "Ask (natural debit for spreads) unless a fill price is recorded."}]
     json.dump({"rows": rows, "meta": meta}, open(os.path.join(a.outdir, "desk_picks.json"), "w"), indent=1)
     json.dump({"rows": al, "meta": meta[:2]}, open(os.path.join(a.outdir, "desk_alerts.json"), "w"), indent=1)

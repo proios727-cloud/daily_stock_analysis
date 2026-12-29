@@ -8,11 +8,17 @@ breakeven (NOT delta), payout multiples, spread round-trip cost, and a status:
   withdraw  — invalidation crossed: drop the pick, do not alert it
 Numbers are "if bought now at the ask" unless the pick has a `fill`, in which case BE uses the fill.
 
+Odds use a forward rate. --rate auto (default) takes the median rate implied by the chain's own
+near-the-money option prices, per root and expiry; --rate 0.04 fixes it; --rate 0 reproduces the
+old zero-rate numbers. --hold-days N adds what each pick would be worth N calendar days later if the
+stock is down one SD, flat, or up one SD over those N days (same IV, same rate), as % of cost.
+
 Also writes the TradingView price-alert specs (entry, invalidation, breakeven, extra levels),
 skipping levels already crossed and expiring at the option's expiry, 4:00 PM New York time.
 
 Usage:
-  python size_trade.py --quotes batch.json --picks picks.json --asof 2026-12-22T10:10:00-05:00 --out sized.json
+  python size_trade.py --quotes batch.json --picks picks.json --asof 2026-12-22T10:10:00-05:00 --out sized.json \
+      [--rate auto|0.04] [--hold-days 3]
 """
 import argparse
 import json
@@ -22,7 +28,7 @@ from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from desklib import load_quotes, parse_opra, dte, mid, prob_beyond, one_sd  # noqa: E402
+from desklib import load_quotes, parse_opra, dte, mid, prob_beyond, one_sd, bs_price, chain_rate  # noqa: E402
 
 NY = ZoneInfo("America/New_York")
 
@@ -33,6 +39,8 @@ def a_():
     p.add_argument("--picks", required=True)
     p.add_argument("--asof", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--rate", default="auto", help="auto (chain-implied, default) or a fixed annual rate such as 0.04")
+    p.add_argument("--hold-days", type=int, help="also value each pick this many calendar days later")
     return p.parse_args()
 
 
@@ -54,7 +62,27 @@ def crossed(level, direction_up, spot, hi, lo):
     return spot <= level or (lo is not None and lo < level)
 
 
-def size_single(leg, q, o, spot, days, fill):
+def hold_table(legs, quotes, spot, days, cost, rate, hold):
+    """Value after `hold` days if the stock is down 1 SD, flat or up 1 SD over the hold, as % of cost."""
+    if not hold or not cost or hold >= days:
+        return None
+    ivs = [quotes[l["symbol"]].get("iv") for l in legs]
+    if not all(ivs):
+        return None
+    move = spot * ivs[0] * (hold / 365.0) ** 0.5
+    left = days - hold
+    out = {"hold_days": hold, "move_1sd": r2(move)}
+    for name, s in (("down_1sd", spot - move), ("flat", spot), ("up_1sd", spot + move)):
+        v = 0.0
+        for l, iv in zip(legs, ivs):
+            o = parse_opra(l["symbol"])
+            v += l["qty"] * bs_price(s, o["strike"], iv, left, o["right"] == "C", rate)
+        out[name + "_value"] = r2(v)
+        out[name + "_pct"] = r2((v / cost - 1) * 100)
+    return out
+
+
+def size_single(leg, q, o, spot, days, fill, rate=0.0):
     call = o["right"] == "C"
     cost = fill if fill is not None else q["ask"]
     be = o["strike"] + cost if call else o["strike"] - cost
@@ -62,8 +90,8 @@ def size_single(leg, q, o, spot, days, fill):
     sd = one_sd(spot, iv, days) if (spot and iv) else None
     out = {"kind": "single", "cost_per_share": r2(cost), "cost_usd": r2(cost * 100), "bid": q["bid"], "ask": q["ask"],
            "breakeven": r2(be), "iv": iv, "abs_delta": abs(q["delta"]) if q.get("delta") is not None else None,
-           "p_past_breakeven": r2(prob_beyond(spot, be, iv, days, call)),
-           "p_past_strike": r2(prob_beyond(spot, o["strike"], iv, days, call))}
+           "p_past_breakeven": r2(prob_beyond(spot, be, iv, days, call, rate)),
+           "p_past_strike": r2(prob_beyond(spot, o["strike"], iv, days, call, rate))}
     if sd:
         out["breakeven_sd"] = r2(abs(be - spot) / sd)
         out["one_sd_move"] = r2(sd)
@@ -75,7 +103,7 @@ def size_single(leg, q, o, spot, days, fill):
     return out, call
 
 
-def size_vertical(legs, quotes, spot, days, fill):
+def size_vertical(legs, quotes, spot, days, fill, rate=0.0):
     lo_leg, hi_leg = (legs[0], legs[1]) if legs[0]["qty"] > 0 else (legs[1], legs[0])
     ql, qs = quotes[lo_leg["symbol"]], quotes[hi_leg["symbol"]]
     ol, os_ = parse_opra(lo_leg["symbol"]), parse_opra(hi_leg["symbol"])
@@ -95,8 +123,8 @@ def size_vertical(legs, quotes, spot, days, fill):
             "breakeven": r2(be), "breakeven_at_mid": r2(be_mid),
             "max_multiple": r2(width / cost) if cost > 0 else None,
             "max_multiple_at_mid": r2(width / d_mid) if d_mid > 0 else None,
-            "p_past_breakeven": r2(prob_beyond(spot, be, iv, days, call)),
-            "p_max_value": r2(prob_beyond(spot, os_["strike"], iv, days, call)),
+            "p_past_breakeven": r2(prob_beyond(spot, be, iv, days, call, rate)),
+            "p_max_value": r2(prob_beyond(spot, os_["strike"], iv, days, call, rate)),
             "dist_to_breakeven_pct": r2((be / spot - 1) * 100) if spot else None}, call
 
 
@@ -106,6 +134,7 @@ def main():
     cfg = json.load(open(a.picks))
     asof = datetime.fromisoformat(a.asof)
     sized, alerts, problems = [], [], []
+    rate_cache = {}
     for p in cfg["picks"]:
         u = quotes.get(p["underlying"], {})
         spot, hi, lo = u.get("close"), u.get("high"), u.get("low")
@@ -116,10 +145,25 @@ def main():
         exp = parse_opra(p["legs"][0]["symbol"])["expiry"]
         days = dte(exp, asof.date())
         fill = (p.get("fill") or {}).get("price")
-        if len(p["legs"]) == 1:
-            m, call = size_single(p["legs"][0], quotes[p["legs"][0]["symbol"]], parse_opra(p["legs"][0]["symbol"]), spot, days, fill)
+        o0 = parse_opra(p["legs"][0]["symbol"])
+        if a.rate == "auto":
+            key = (o0["root"], exp)
+            if key not in rate_cache:
+                rate_cache[key] = chain_rate(quotes, o0["root"], exp, spot, days)
+            rate, n = rate_cache[key]
+            src = f"chain-implied median of {n} contracts" if rate is not None else "no usable contracts: r=0"
+            rate = rate or 0.0
         else:
-            m, call = size_vertical(p["legs"], quotes, spot, days, fill)
+            rate, src = float(a.rate), "fixed"
+        if len(p["legs"]) == 1:
+            m, call = size_single(p["legs"][0], quotes[p["legs"][0]["symbol"]], o0, spot, days, fill, rate)
+        else:
+            m, call = size_vertical(p["legs"], quotes, spot, days, fill, rate)
+        m["rate_used"] = round(rate, 4)
+        m["rate_source"] = src
+        ht = hold_table(p["legs"], quotes, spot, days, m["cost_per_share"], rate, a.hold_days)
+        if ht:
+            m["hold"] = ht
         bull = p["direction"] == "bullish"
         inv_hit = crossed(p.get("invalidation"), not bull, spot, hi, lo) if spot is not None else False
         # invalidation counts on the LAST price only: an intraday poke is a warning, a print beyond it withdraws
