@@ -30,7 +30,40 @@ def load_quotes(path):
     with open(path) as f:
         raw = json.load(f)
     data = raw.get("data", raw) if isinstance(raw, dict) else {}
-    return data
+    return QuoteMap(data)
+
+
+class QuoteMap(dict):
+    """Quotes keyed as TradingView returned them, also found by the other strike spelling.
+
+    TradingView echoes each symbol exactly as requested, so `C280` and `C280.0` are different
+    keys. A picks file written one way must still find a batch requested the other way.
+    """
+
+    def _alias(self, key):
+        try:
+            o = parse_opra(key)
+        except (ValueError, TypeError):
+            return None
+        canon = opra_symbol(o["root"], o["expiry"], o["right"], o["strike"])
+        for cand in (canon, canon[:-2] if canon.endswith(".0") else None):
+            if cand and cand != key and dict.__contains__(self, cand):
+                return cand
+        return None
+
+    def __contains__(self, key):
+        return dict.__contains__(self, key) or self._alias(key) is not None
+
+    def __getitem__(self, key):
+        if dict.__contains__(self, key):
+            return dict.__getitem__(self, key)
+        alias = self._alias(key)
+        if alias is None:
+            raise KeyError(key)
+        return dict.__getitem__(self, alias)
+
+    def get(self, key, default=None):
+        return self[key] if key in self else default
 
 
 def spot_for(quotes, root):

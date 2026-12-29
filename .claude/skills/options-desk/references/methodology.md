@@ -27,3 +27,5 @@
 - Counting 6 looks when 2 of them were 4 minutes apart: the real count was 5.
 - A pick that had crossed invalidation was kept (NVDA 160C on 2026-12-22). Status now withdraws it automatically.
 - Duplicate alerts for picks that share levels (a single option and a spread on the same stock). Alerts are de-duplicated by (symbol, condition, price).
+- Strike spelling: TradingView echoes each symbol as requested, so `OPRA:AMZN270115C280` and `...C280.0` are different keys. `load_quotes` now resolves either spelling; still prefer `opra_symbol()` (always `.0` for whole strikes).
+- Invalidation touched intraday but closed back above (TSLA 2026-12-28: low 379.78 vs 381.70, last 384.6). Status stays `ok` with a warning, because status uses the last price. Report it as a broken setup and let the user decide; don't present it as a fresh entry.
